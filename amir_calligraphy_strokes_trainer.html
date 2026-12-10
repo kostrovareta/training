@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Амир — каллиграфия: порядок черт</title>
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.2/dist/hanzi-writer.min.js"></script>
+<style>
+:root{--ink:#28231d;--blue:#8b3328;--pale:#f3e8d2;--green:#47745b;--red:#a33b2e;--muted:#766b5c}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 12% 8%,#fffaf0,transparent 38%),radial-gradient(ellipse at 88% 90%,#ead9b9,transparent 42%),#f7f0e2;font-family:Georgia,"Noto Serif",serif;color:var(--ink);min-height:100vh}
+main{max-width:920px;margin:auto;padding:20px 14px 38px}header{text-align:center;margin-bottom:16px}h1{font-size:clamp(24px,5vw,36px);margin:8px 0;color:#5b2b22}.sub{color:var(--muted);font-size:14px}
+.nav{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:18px 0}.nav button{min-width:190px}
+button{border:1px solid #d5c19b;border-radius:4px;padding:12px 16px;font-size:14px;font-weight:700;cursor:pointer;background:#f4e8d0;color:#4a3529;box-shadow:0 2px 0 #d8c6a5}
+button.primary{background:#8b3328;color:white;border-color:#76271f}button.active{background:#3d3329;color:white;border-color:#3d3329}button:disabled{opacity:.45;cursor:not-allowed}
+.panel{background:rgba(255,250,239,.96);border:1px solid #d9c7a5;border-radius:5px;padding:clamp(15px,4vw,28px);box-shadow:0 10px 30px #4b32151a,inset 0 0 0 5px #f5ead5}.hidden{display:none!important}
+.wordline{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.wordname{font-size:23px;font-weight:700;color:#5b2b22}.pinyin{color:var(--muted);font-size:14px}
+.progress{height:7px;background:#e8dcc5;overflow:hidden;margin:15px 0 20px}.progress>div{height:100%;background:linear-gradient(90deg,#8b3328,#c19a5b);width:0%;transition:width .2s}
+.stage,.canvas-wrap{display:flex;justify-content:center;align-items:center;margin:5px auto;touch-action:none}#character,#quiz{width:min(80vw,340px);height:min(80vw,340px);max-width:340px;max-height:340px;touch-action:none}#character,#quiz{background:#fffaf0;border:1px solid #e1d1b5}
+.tip,.instruction{text-align:center;color:var(--muted);font-size:14px;line-height:1.5;min-height:22px;margin:8px auto 14px;max-width:560px}
+.controls,.actions,.settings{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}.selector{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 0}.selector button{min-width:54px;font-size:21px;padding:9px 12px;font-family:"Noto Serif CJK SC","Songti SC",serif}
+.selector button.active{background:#3d3329;color:white}.section-label{font-size:13px;color:var(--muted);text-align:center;margin:18px 0 8px}
+.note,.help{background:#f2e5cc;border:1px solid #dfc99f;border-left:4px solid #a33b2e;border-radius:2px;padding:12px 14px;font-size:13px;line-height:1.55;margin-top:17px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}.status{font-size:13px;color:#a14b37;text-align:center;min-height:18px;margin-top:8px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.counter{font-size:14px;color:var(--muted)}.score{font-size:14px;font-weight:700;background:#eee2cc;border:1px solid #decaab;padding:8px 12px}
+.prompt{text-align:center;margin:12px 0 0}.target{font-size:82px;line-height:1.2;font-family:"Noto Serif CJK SC","Songti SC",serif;color:#28231d}.word-context{font-size:15px;color:var(--muted);margin-top:3px}
+.feedback{min-height:28px;text-align:center;font-weight:700;font-size:15px;margin:4px 0 10px}.feedback.good{color:var(--green)}.feedback.bad{color:var(--red)}
+.settings{margin-top:15px}.settings button{font-size:13px;padding:9px 12px}.complete{text-align:center;padding:28px 8px}.complete .big{font-size:56px}.complete h2{margin:8px 0;color:#5b2b22}
+@media(max-width:500px){main{padding:12px 9px 25px}.nav button{flex:1;min-width:145px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div style="font-size:36px">🖌️</div>
+ <h1>Школа китайской каллиграфии</h1>
+ <div class="sub">Тренировка Амира · учимся писать иероглифы плавно и правильно</div>
+</header>
+<div class="nav">
+ <button id="learnTab" class="active">1. Учусь писать</button>
+ <button id="testTab">2. Пишу сам</button>
+</div>
+
+<section class="panel" id="learnPage">
+ <div class="wordline">
+  <span class="wordname" id="learnWord">我</span>
+  <span class="pinyin" id="learnInfo">wǒ · я</span>
+ </div>
+ <div class="progress"><div id="progressFill"></div></div>
+ <div class="stage"><div id="character"></div></div>
+ <div class="tip" id="learnTip">Сначала посмотри на контур, затем включи анимацию и следи за каждой чертой.</div>
+ <div class="controls">
+  <button class="primary" id="playBtn">▶ Показать написание</button>
+  <button id="outlineBtn">Показать контур</button>
+  <button id="learnNextBtn">Следующий →</button>
+ </div>
+ <div class="status" id="learnStatus"></div>
+ <div class="section-label">Выбери иероглиф для тренировки</div>
+ <div class="selector" id="selector"></div>
+ <div class="note"><b>Как заниматься:</b> посмотри анимацию целиком, затем напиши иероглиф 3–5 раз на бумаге. Проговаривай порядок черт вслух.</div>
+</section>
+
+<section class="panel hidden" id="testPage">
+ <div id="game">
+  <div class="top">
+   <div class="counter" id="counter">Задание 1 из 9</div>
+   <div class="score" id="score">Верно: 0 · Ошибки: 0</div>
+  </div>
+  <div class="prompt">
+   <div class="target" id="targetChar">我</div>
+   <div class="word-context" id="wordContext">Слово: 我 · wǒ · я</div>
+  </div>
+  <div class="instruction">Представь, что ты пишешь кистью. Нарисуй иероглиф в квадрате, соблюдая порядок и направление черт. Рисуй пальцем или мышкой.</div>
+  <div class="canvas-wrap"><div id="quiz"></div></div>
+  <div class="feedback" id="feedback">Начинай с первой черты!</div>
+  <div class="actions">
+   <button id="hintBtn">Подсказка</button>
+   <button id="retryBtn">Попробовать заново</button>
+   <button class="primary" id="nextBtn" disabled>Следующий →</button>
+  </div>
+  <div class="settings">
+   <button id="allBtn" class="active">Все 9 · вперемешку</button>
+   <button id="compoundBtn">Пары 认识 → 高兴</button>
+  </div>
+  <div class="help"><b>Правило:</b> тест проверяет последовательность и направление черт. Если ошибёшься, попробуй ещё раз. После правильного написания появится следующее задание.</div>
+ </div>
+ <div class="complete hidden" id="finish">
+  <div class="big">🎉</div>
+  <h2>Тренировка завершена!</h2>
+  <p id="result"></p>
+  <button class="primary" id="againBtn">Пройти ещё раз</button>
+ </div>
+</section>
+<footer>Для анимации и проверки порядка черт требуется подключение к интернету.</footer>
+</main>
+<script>
+const items=[
+ {char:"我",pinyin:"wǒ",word:"我",meaning:"я"},
+ {char:"你",pinyin:"nǐ",word:"你",meaning:"ты"},
+ {char:"她",pinyin:"tā",word:"她",meaning:"она"},
+ {char:"认",pinyin:"rèn",word:"认识",meaning:"быть знакомым"},
+ {char:"识",pinyin:"shí",word:"认识",meaning:"быть знакомым"},
+ {char:"高",pinyin:"gāo",word:"高兴",meaning:"радостный"},
+ {char:"兴",pinyin:"xìng",word:"高兴",meaning:"радостный"},
+ {char:"是",pinyin:"shì",word:"是",meaning:"быть; являться"},
+ {char:"有",pinyin:"yǒu",word:"有",meaning:"иметь"}
+];
+const $=id=>document.getElementById(id);
+let learnIndex=0,learnWriter=null,learnPlaying=false;
+let tasks=[],testIndex=0,correct=0,mistakes=0,testWriter=null,testDone=false,testMode="all";
+
+function showPage(which){
+ const learning=which==="learn";
+ $("learnPage").classList.toggle("hidden",!learning);
+ $("testPage").classList.toggle("hidden",learning);
+ $("learnTab").classList.toggle("active",learning);
+ $("testTab").classList.toggle("active",!learning);
+ if(!learning && !tasks.length) startTest();
+}
+$("learnTab").onclick=()=>showPage("learn");
+$("testTab").onclick=()=>showPage("test");
+
+function renderSelector(){
+ items.forEach((item,i)=>{
+  const b=document.createElement("button");b.textContent=item.char;
+  b.setAttribute("aria-label","Иероглиф "+item.char);
+  b.onclick=()=>{learnIndex=i;renderLearn()};
+  $("selector").appendChild(b);
+ });
+}
+function renderLearn(){
+ const item=items[learnIndex];
+ $("learnWord").textContent=item.word;
+ const pairHint=item.word==="认识"?" · пара: 认 → 识":item.word==="高兴"?" · пара: 高 → 兴":"";
+  $("learnInfo").textContent=item.pinyin+" · "+item.meaning+pairHint;
+ $("progressFill").style.width=((learnIndex+1)/items.length*100)+"%";
+ $("learnTip").textContent="Иероглиф "+(learnIndex+1)+" из "+items.length+" · следи за направлением каждой черты.";
+ $("learnStatus").textContent="";
+ $("character").innerHTML="";
+ document.querySelectorAll("#selector button").forEach((b,i)=>b.classList.toggle("active",i===learnIndex));
+ if(!window.HanziWriter){$("learnStatus").textContent="Не удалось загрузить анимацию. Проверь подключение к интернету.";return}
+ learnWriter=HanziWriter.create("character",item.char,{
+  width:340,height:340,padding:12,showOutline:true,showCharacter:false,
+  strokeColor:"#263447",radicalColor:"#3978b8",outlineColor:"#d9e2ec",
+  drawingColor:"#3978b8",drawingWidth:18,strokeAnimationSpeed:0.45,delayBetweenStrokes:750
+ });
+ learnPlaying=false;$("playBtn").disabled=false;$("playBtn").textContent="▶ Показать написание";
+}
+function playLearn(){
+ if(!learnWriter||learnPlaying)return;
+ learnPlaying=true;$("playBtn").disabled=true;
+ $("learnTip").textContent="Смотри, как черты появляются одна за другой…";
+ learnWriter.hideCharacter();
+ learnWriter.animateCharacter({onComplete:()=>{
+  learnPlaying=false;$("playBtn").disabled=false;$("playBtn").textContent="↻ Повторить анимацию";
+  $("learnTip").textContent="Теперь попробуй написать иероглиф самостоятельно.";
+ }});
+}
+$("playBtn").onclick=playLearn;
+$("outlineBtn").onclick=()=>{if(learnWriter){learnWriter.showCharacter();$("learnTip").textContent="Это готовый иероглиф. Нажми «Показать написание», чтобы увидеть порядок черт."}};
+$("learnNextBtn").onclick=()=>{learnIndex=(learnIndex+1)%items.length;renderLearn()};
+
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function updateScore(){$("score").textContent=`Верно: ${correct} · Ошибки: ${mistakes}`}
+function startTest(){
+ const compoundItems=items.filter(x=>["认","识","高","兴"].includes(x.char));
+ tasks=testMode==="all"?shuffle(items):compoundItems;
+ testIndex=0;correct=0;mistakes=0;
+ $("game").classList.remove("hidden");$("finish").classList.add("hidden");
+ renderTestTask();
+}
+function renderTestTask(){
+ testDone=false;
+ const t=tasks[testIndex];
+ $("counter").textContent=`Задание ${testIndex+1} из ${tasks.length}`;
+ $("targetChar").textContent=t.char;
+ $("wordContext").textContent=`Слово: ${t.word} · ${t.pinyin} · ${t.meaning}`+(testMode==="compound"?(t.word==="认识"?" · порядок пары: 认 → 识":" · порядок пары: 高 → 兴"):"");
+ $("feedback").textContent="Начинай с первой черты!";
+ $("feedback").className="feedback";
+ $("nextBtn").disabled=true;
+ $("quiz").innerHTML="";
+ if(!window.HanziWriter){$("feedback").textContent="Не удалось загрузить тест. Проверь подключение к интернету.";return}
+ testWriter=HanziWriter.create("quiz",t.char,{
+  width:360,height:360,padding:20,showCharacter:false,showOutline:false,
+  outlineColor:"#d7e0ea",strokeColor:"#263447",drawingColor:"#3978b8",
+  drawingWidth:22,highlightColor:"#2f8b66",showHintAfterMisses:2
+ });
+ testWriter.quiz({
+  onMistake:()=>{
+   if(testDone)return;
+   mistakes++;updateScore();
+   $("feedback").textContent="Не совсем! Проверь порядок или направление черты и попробуй ещё раз.";
+   $("feedback").className="feedback bad";
+  },
+  onCorrectStroke:()=>{
+   if(!testDone){$("feedback").textContent="Верно! Продолжай.";$("feedback").className="feedback good"}
+  },
+  onComplete:()=>{
+   testDone=true;correct++;updateScore();
+   $("feedback").textContent="Отлично! Иероглиф написан правильно 🎉";
+   $("feedback").className="feedback good";
+   $("nextBtn").disabled=false;
+  }
+ });
+}
+$("nextBtn").onclick=()=>{
+ if(testIndex<tasks.length-1){testIndex++;renderTestTask()}
+ else{
+  $("game").classList.add("hidden");$("finish").classList.remove("hidden");
+  $("result").textContent=`Правильно написано: ${correct} из ${tasks.length}. Ошибок и повторных попыток: ${mistakes}.`;
+ }
+};
+$("retryBtn").onclick=renderTestTask;
+$("hintBtn").onclick=()=>{if(testWriter&&!testDone)testWriter.showHint()};
+$("againBtn").onclick=startTest;
+$("allBtn").onclick=()=>{testMode="all";$("allBtn").classList.add("active");$("compoundBtn").classList.remove("active");startTest()};
+$("compoundBtn").onclick=()=>{testMode="compound";$("compoundBtn").classList.add("active");$("allBtn").classList.remove("active");startTest()};
+
+renderSelector();renderLearn();
+</script>
+</body>
+</html>
